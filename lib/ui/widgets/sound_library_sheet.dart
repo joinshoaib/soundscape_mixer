@@ -8,6 +8,7 @@ import '../../providers/audio_providers.dart';
 import '../../providers/providers.dart';
 import '../theme/app_theme.dart';
 import 'sound_tile.dart';
+import '../screens/premium_unlock_screen.dart';
 
 Future<void> showSoundLibrarySheet(
   BuildContext context, {
@@ -152,7 +153,13 @@ class _SoundLibrarySheetState extends ConsumerState<_SoundLibrarySheet> {
                 final rootContext = Navigator.of(context).context;
                 Navigator.pop(context);
                 if (rootContext.mounted) {
-                  _showUnlockPrompt(rootContext);
+                  await Navigator.push(
+                    rootContext,
+                    MaterialPageRoute(
+                      builder: (_) => const PremiumUnlockScreen(),
+                    ),
+                  );
+                  widget.onSoundChanged?.call();
                 }
                 return;
               }
@@ -186,35 +193,9 @@ class _SoundLibrarySheetState extends ConsumerState<_SoundLibrarySheet> {
   }
 
   void _showUnlockPrompt(BuildContext rootContext) {
-    showDialog(
-      context: rootContext,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppTheme.surfaceElevated,
-        title: const Text('Unlock Premium Sounds'),
-        content: const Text(
-          'Watch a short ad to unlock all 9 premium sounds for 24 hours.',
-          style: TextStyle(color: AppTheme.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(rootContext),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(rootContext);
-              ScaffoldMessenger.of(rootContext).showSnackBar(
-                const SnackBar(content: Text('Ad unlock — coming in Step 6')),
-              );
-            },
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.accent),
-            child: const Text('Watch Ad'),
-          ),
-        ],
-      ),
+    Navigator.push(
+      rootContext,
+      MaterialPageRoute(builder: (_) => const PremiumUnlockScreen()),
     );
   }
 }

@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../../ads/consent_service.dart';
 import '../theme/app_theme.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _privacyRequired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkPrivacy();
+  }
+
+  Future<void> _checkPrivacy() async {
+    final required = await ConsentService.isPrivacyOptionsRequired();
+    if (mounted) setState(() => _privacyRequired = required);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,28 +47,26 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.privacy_tip_outlined),
             title: const Text('Privacy Policy'),
             subtitle: const Text('How your data is handled'),
-            onTap: () {},
-          ),
-          ListTile(
-            leading: const Icon(Icons.tune),
-            title: const Text('Privacy Options'),
-            subtitle: const Text('Manage ad consent'),
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('UMP — coming in Step 6')),
+                const SnackBar(content: Text('Add your hosted URL here')),
               );
             },
           ),
+          if (_privacyRequired)
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: const Text('Privacy Options'),
+              subtitle: const Text('Manage ad consent'),
+              onTap: () => ConsentService.showPrivacyOptionsForm(),
+            ),
           const Divider(),
           const _SectionHeader('Legal'),
           ListTile(
             leading: const Icon(Icons.article_outlined),
             title: const Text('Licenses'),
-            onTap: () {
-              showLicensePage(context: context);
-            },
+            onTap: () => showLicensePage(context: context),
           ),
-          const SizedBox(height: 40),
         ],
       ),
     );
