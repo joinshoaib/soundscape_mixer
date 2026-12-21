@@ -12,6 +12,7 @@ import '../widgets/sleep_timer_sheet.dart';
 import 'saved_mixes_screen.dart';
 import 'settings_screen.dart';
 import '../../ads/banner_ad_widget.dart';
+import '../../ads/ads_config.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -158,7 +159,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-          const BannerAdWidget(),
+          if (AdsConfig.enabled) const BannerAdWidget(),
           _bottomBar(context, mixer, active.length),
         ],
       ),

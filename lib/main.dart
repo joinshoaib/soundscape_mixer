@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundscape_mixer/ads/ads_config.dart';
 
 import 'audio/audio_mixer_service.dart';
 import 'audio/soundscape_handler.dart';
@@ -32,10 +33,12 @@ Future<void> main() async {
 
   // ── 3) AdMob (only if consent allows) ─────────────
   if (canRequestAds) {
-    await MobileAds.instance.initialize();
-    debugPrint('✅ AdMob SDK initialized');
+    if (AdsConfig.enabled) {
+      await MobileAds.instance.initialize();
+    }
+    //debugPrint('✅ AdMob SDK initialized');
   } else {
-    debugPrint('⚠️ Ads not initialized (consent declined or unavailable)');
+    //debugPrint('⚠️ Ads not initialized (consent declined or unavailable)');
   }
 
   // ── 4) Audio service ──────────────────────────────
@@ -85,15 +88,20 @@ class _AppState extends State<_App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _appOpenAds = AppOpenAdService();
-    _appOpenAds.load();
-    _tryShowAppOpenAd(); // cold-start attempt
+
+    if (AdsConfig.enabled) {
+      _appOpenAds = AppOpenAdService();
+      _appOpenAds.load();
+      _tryShowAppOpenAd(); // cold-start attempt
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _appOpenAds.dispose();
+    if (AdsConfig.enabled) {
+      _appOpenAds.dispose();
+    }
     super.dispose();
   }
 
@@ -102,7 +110,9 @@ class _AppState extends State<_App> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       // Only attempt if coming back from background (not first launch)
       if (_lastResumedAt != null) {
-        _tryShowAppOpenAd();
+        if (AdsConfig.enabled) {
+          _tryShowAppOpenAd();
+        }
       }
       _lastResumedAt = DateTime.now();
     }

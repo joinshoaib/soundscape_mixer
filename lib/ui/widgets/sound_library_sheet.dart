@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundscape_mixer/ads/ads_config.dart';
 
 import '../../audio/audio_mixer_service.dart';
 import '../../data/sound_catalog.dart';
@@ -138,7 +139,11 @@ class _SoundLibrarySheetState extends ConsumerState<_SoundLibrarySheet> {
         itemBuilder: (context, i) {
           final track = tracks[i];
           final active = mixer.isActive(track.id);
-          final locked = track.isPremium && !isUnlocked;
+          bool locked = track.isPremium && !isUnlocked;
+
+          if (!AdsConfig.enabled) {
+            locked = false;
+          }
 
           return SoundTile(
             key: ValueKey('tile_${track.id}'),
